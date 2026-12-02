@@ -212,10 +212,30 @@ The `config/.env` file contains several important settings used by the backend s
   In most deployments this is the OQTOPUS Cloud service.
 
 - `JOB_REPOSITORY_API_KEY`  
-  The API key used to authenticate when accessing the Job Repository.
+  The API key shared by the Job and Device repositories in `api_key` mode.
 
 - `SSE_CONTAINER_NETWORK`  
   The name of the Docker network.
+
+### Configure Cloud Provider API authentication
+
+`JOB_REPOSITORY_AUTH_MODE` and `DEVICE_REPOSITORY_AUTH_MODE` default to `api_key`,
+so existing `config/.env` files continue to use the shared API key.
+
+To use OIDC, make sure the Engine version supports it and the Cloud Provider API
+is configured to validate OIDC access tokens. Set both repository auth modes
+to `oidc` in `config/.env` and configure the shared OAuth2 client credentials.
+
+- `OIDC_TOKEN_URL` is the identity provider's token endpoint as reachable from
+  the `core` container.
+- `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` identify a client that supports
+  the client credentials grant with `client_secret_basic`. Keep the actual
+  secret in the local `config/.env` file, which Git ignores.
+- `OIDC_SCOPE` is a space-delimited list of scopes to request. The Cloud
+  Provider API requires `provider.write` by default. Set `OIDC_SCOPE` if
+  the identity provider must be asked to include the required scope.
+
+Run `make up-core` from the environment directory to apply the updated settings.
 
 ### Service Configurations
 
